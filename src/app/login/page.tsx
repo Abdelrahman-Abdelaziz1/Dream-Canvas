@@ -1,7 +1,7 @@
 import React from 'react'
 import AuthImg from '@/public/loginn.jpg'
 import Image from 'next/image'
-import { Logo } from '@/components/Logo'
+import { Logo } from '@/components/ui/Logo'
 import Authform from '@/components/Authenticaiton/Authform'
 
 const AuthenticationPage = () => {
