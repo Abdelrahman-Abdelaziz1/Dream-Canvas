@@ -1,169 +1,184 @@
-# Pictoria AI - Personalized AI Photo Generation Platform
+# 🎨 DreamCanvas – AI Image Generation Platform
 
-Transform your photos with the power of AI! Pictoria AI is your ultimate solution for creating/generating professional AI-generated photos, similar to the popular PhotoAI platform. Perfect for LinkedIn headshots, Instagram content, dating profile pictures, and professional portraits. Train AI model on your personal images and generate stunning, high-quality AI-generated photos within minutes.
+DreamCanvas is a full-stack AI-powered platform that allows users to generate high-quality images, train custom AI models, and manage subscriptions using Stripe.
 
-![GitHub stars](https://img.shields.io/github/stars/codebucks27/Pictoria-AI-Starter-Code?style=social&logo=ApacheSpark&label=Stars)&nbsp;&nbsp;
-![GitHub forks](https://img.shields.io/github/forks/codebucks27/Pictoria-AI-Starter-Code?style=social&logo=KashFlow&maxAge=3600)&nbsp;&nbsp;
-![Github Followers](https://img.shields.io/github/followers/codebucks27.svg?style=social&label=Follow)&nbsp;&nbsp;<br />
-
-If you want to learn how to create it please follow below tutorial👇: <br />
-➡ Tutorial Link 💚: [How to Build a $1M PhotoAI Sass Clone](https://youtu.be/7AQNeii5K7E) <br />
-➡ Final Source Code💛: https://dub.sh/wYWBX9z (Get 40% discount with code **NEWYEAR40** Offer ends December 31st) 
-
-
-🎯 For customised solutions or deployment please contact: https://tally.so/r/wdlj0N
-
-
-#### ⭐DO NOT FORGET TO STAR THIS REPO⭐
-
-## 🚀 Key Features  
-
-
-- 🛠️ Complete SaaS built in modern Next.js
-- 💻 Beautiful landing page included
-- 🤖 Train AI model on your personal images
-- 🖥️ Clean & intuitive event monitoring dashboard
-- 🎯 AI-Powered Professional Photo Generation
-- 🎨 Custom AI Model Training
-- 💼 Professional LinkedIn Headshots
-- 🌟 Clean, modern UI on top of shadcn-ui
-- 📱 Social Media Content Generation
-- 💳 Integrated Payment System
-- ✉️ Email Notifications
-- 📊 Usage Analytics
-- 🎁 ...much more
-
-## Images of The AI App:
-
-![Photo AI clone Dashboard](https://github.com/codebucks27/Pictoria-AI-Starter-Code/blob/main/screenshots/Dashboard.png)
 ---
-![Photo AI clone Image Generation Page](https://github.com/codebucks27/Pictoria-AI-Starter-Code/blob/main/screenshots/Image-Generation.png)
+
+## 🚀 Features
+
+* 🧠 **AI Image Generation**
+
+  * Generate images using advanced models (Flux Dev, Flux Schnell, custom models)
+  * Adjustable parameters (guidance, steps, aspect ratio, quality)
+
+* 🧩 **Custom Model Integration**
+
+  * Train and use personalized AI models
+  * Dynamic prompt enhancement based on selected model
+
+* 💳 **Stripe Payment Integration**
+
+  * Subscription-based and one-time payments
+  * Customer portal & billing management
+  * Credit-based system for usage
+
+* 🔐 **Authentication System**
+
+  * Login / Signup / Password Reset
+  * Supabase authentication
+
+* 📊 **User Credit System**
+
+  * Image generation credits
+  * Model training credits
+  * Auto-update after successful payments
+
+* 🎛️ **Advanced UI Controls**
+
+  * Sliders (guidance, steps, quality)
+  * Dynamic form validation with Zod
+  * Responsive UI with TailwindCSS
+
 ---
-![Photo AI clone Model Training Page](https://github.com/codebucks27/Pictoria-AI-Starter-Code/blob/main/screenshots/Model-Training.png)
----
-![Photo AI clone Billing Page](https://github.com/codebucks27/Pictoria-AI-Starter-Code/blob/main/screenshots/Billing.png)
----
-![Photo AI clone Account Settings Page](https://github.com/codebucks27/Pictoria-AI-Starter-Code/blob/main/screenshots/Account-Settings.png)
 
 ## 🛠️ Tech Stack
 
-- **Framework:** Next.js 15 (App Router)
-- **Styling:** Tailwind CSS, Shadcn UI
-- **Database:** Supabase (PostgreSQL)
-- **Authentication:** Supabase Auth
-- **AI Integration:** Replicate AI API
-- **Payment Processing:** Stripe
-- **Email Service:** Resend
-- **Language:** TypeScript
+### Frontend
 
-## ⚡ Prerequisites
+* Next.js (App Router)
+* React
+* TypeScript
+* TailwindCSS
+* ShadCN UI
 
-Before you begin, ensure you have:
+### Backend
 
-- Node.js installed (v20.x recommended, v18+ supported) 
-- A Supabase account
-- A Replicate account
-- A Stripe account
-- A Resend account
+* Supabase (Auth + Database)
+* Stripe (Payments & Subscriptions)
+* Replicate API (AI models)
 
-## 🚀 Setup Instructions
+### Validation & State
 
-### 1. Clone the Repository
+* React Hook Form
+* Zod
+* Zustand (state management)
 
-```bash
-git clone [your-repo-url]
-cd Pictoria-AI-Starter-Code
+---
+
+## 📂 Project Structure
+
+```
+/app                 → Next.js pages (routing)
+/components          → UI components (forms, sliders, etc.)
+/lib                 → utilities (Stripe, Supabase, helpers)
+/store               → Zustand state management
+/types               → TypeScript types
+/public              → Static assets
 ```
 
-### 2. Install Dependencies
+---
+
+## ⚙️ Environment Variables
+
+Create a `.env.local` file and add:
+
+```env
+NEXT_PUBLIC_REPLICATE_USER_NAME=your_replicate_username
+STRIPE_SECRET_KEY=your_stripe_secret
+STRIPE_SECRET_KEY_LIVE=your_live_key
+SUPABASE_URL=your_supabase_url
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+```
+
+---
+
+## ▶️ Getting Started
+
+Install dependencies:
 
 ```bash
 npm install
-# or
-yarn install
-# or
-pnpm install
 ```
 
-### 3. Environment Variables
-
-Create a `.env.local` file in the root directory. Check `.env.example` for required variables.
-
-### 4. Supabase Database Setup
-
-1. Create a new Supabase project
-2. Create a new storage bucket named `generated_images`
-3. Execute the SQL queries from `supabase-queries.md` in your Supabase SQL editor (You can also follow the tutorial video to setup the database)
-4. Set up the database triggers and functions
-5. Make sure to setup the right RLS policies (You can also follow the tutorial video to setup the RLS policies)
-
-### 5. AI Model Links
-
-Visit these links to set up your AI models:
-- [Flux Dev LORA model trainer](https://replicate.com/ostris/flux-dev-lora-trainer/train)
-- [Flux Dev Model](https://replicate.com/black-forest-labs/flux-dev)
-- [Flux Schnell Model](https://replicate.com/black-forest-labs/flux-schnell)
-
-For stock images (not for training), I have used [Lummi AI](https://www.lummi.ai/)
-
-### 6. Model Training Requirements
-
-When training your custom model, ensure:
-- 10-15 images in total
-- Recommended breakdown for 12 images:
-  - 6 face closeups
-  - 3-4 half body closeups
-  - 2-3 full body shots
-- No accessories on face/head
-- Different expressions, clothing, backgrounds
-- 1:1 resolution (1048x1048 or higher)
-- Images under 45MB total size
-
-### 7. Stripe Setup
-
-Watch our detailed video tutorial for Stripe integration setup: [Stripe Setup Tutorial](https://www.youtube.com/watch?v=7AQNeii5K7E&t=27960s)
-
-### 8. Start Development Server
+Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Visit `http://localhost:3000` to see your app.
-
-## 📦 Project Structure
+App will be available at:
 
 ```
-├── app/                 # Next.js 15 app directory
-├── components/         # React components
-├── lib/               # Utility, Supabase & Stripe functions
-├── public/            # Static assets
-└── globals.css            # Global styles
+http://localhost:3000
 ```
 
-## 💰 Pricing Plans
+---
 
-- **Hobby**: 1 trained model/month, 100 images/month
-- **Pro**: 2 trained models/month, 300 images/month
-- **Enterprise**: 5 trained models/month, unlimited images
+## 💳 Stripe Integration
 
-## 🎥 Tutorial Video
+* Checkout sessions for subscriptions & payments
+* Webhook handling for:
 
-For a complete setup walkthrough, check out our [video tutorial](https://youtu.be/7AQNeii5K7E).
+  * Subscription updates
+  * Payment success
+* Billing portal support
 
-## 🌟 Show Your Support
+---
 
-Give a ⭐️ if this project helped you!
+## 🧠 AI Generation Flow
 
-If you have any question or want a custom build for your business, you can reach out to me via:
+1. User selects model
+2. Inputs prompt & parameters
+3. Request sent to backend
+4. Image generated via Replicate API
+5. Result stored & displayed
 
-- E-mail : codebucks27@gmail.com
-- Twitter: https://twitter.com/code_bucks
-- Instagram: https://www.instagram.com/code.bucks/
+---
 
-MyChannel: https://www.youtube.com/codebucks
-My Website: https://devdreaming.com/
+## 🔄 Credits System
+
+* Credits assigned via Stripe metadata:
+
+  * `image_generation_count`
+  * `model_training_count`
+* Stored in Supabase
+* Updated after successful payments
+
+---
+
+## 🧪 Validation
+
+All forms are validated using **Zod**:
+
+* Required fields
+* Min/max constraints
+* Type safety across frontend & backend
+
+---
+
+## 📸 Screenshots (optional)
+
+*Add screenshots of your UI here*
+
+---
+
+## 📌 Future Improvements
+
+* Image history & gallery
+* Download/share features
+* Model marketplace
+* Performance optimization
+* Role-based access
+
+---
+
+## 👨‍💻 Author
+
+**Abdelrahman Ibrahim Foad**
+Network Engineer & Software Developer
+
+---
+
+## 📄 License
+
+This project is for educational and personal use.
