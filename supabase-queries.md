@@ -53,35 +53,18 @@ using ((( SELECT auth.uid() AS uid) = user_id));
 ## Generated Images Table
 
 ```sql
-CREATE TABLE
-  public.generated_images (
-    id BIGINT GENERATED ALWAYS AS IDENTITY NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    user_id UUID NULL DEFAULT auth.uid (),
-    model TEXT NULL DEFAULT ''::TEXT,
-    image_name TEXT NULL,
-    prompt TEXT NULL,
-    guidance NUMERIC NULL,
-    num_inference_steps NUMERIC NULL,
-    output_format TEXT NULL,
-    WIDTH NUMERIC NULL,
-    HEIGHT NUMERIC NULL,
-    aspect_ratio TEXT NULL,
-    CONSTRAINT generated_images_pkey PRIMARY KEY (id),
-    CONSTRAINT generated_images_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users (id)
-  ) TABLESPACE pg_default;
 
 -- Enable ROW level security
 ALTER TABLE public.generated_images ENABLE ROW LEVEL SECURITY;
 
--- Enable users to view their own data only 
+-- Enable users to view their own data only
 create policy "Enable users to view their own data only"
 on "public"."generated_images"
 for select
 to authenticated
 using ((( SELECT auth.uid() AS uid) = user_id));
 
--- Enable users to insert their own data only 
+-- Enable users to insert their own data only
 create policy "Enable insert for users based on user_id"
 on "public"."generated_images"
 for insert

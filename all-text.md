@@ -169,7 +169,7 @@ const reviews = [
 ];
 ```
 
-## Pricing Section
+## Pricing Section 
 
 - Choose the Plan That Fits Your Needs
 - Choose an affordable plan that's packed with the best features for engaging your audience, creating customer loyalty, and driving sales.
