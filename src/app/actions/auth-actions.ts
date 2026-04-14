@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 interface AuthResponse {
     error: null | string;
     success: boolean;
-    data: any | null;
+    data: unknown | null;
 }
 
 /**

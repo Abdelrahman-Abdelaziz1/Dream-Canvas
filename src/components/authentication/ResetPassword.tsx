@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { ControllerRenderProps } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,6 @@ const formSchema = z.object({
 });
 
 const ResetPassword = ({ className }: { className?: string }) => {
-  // 1. Define your form.
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
