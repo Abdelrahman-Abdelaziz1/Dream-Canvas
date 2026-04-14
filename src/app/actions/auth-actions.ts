@@ -36,9 +36,7 @@ export async function signup(formdata: FormData): Promise<AuthResponse> {
     };
 }
 
-/**
- * Authenticates an existing user.
- */
+
 export async function login(formdata: FormData): Promise<AuthResponse> {
     const supabase = await createClient();
 
@@ -57,19 +55,14 @@ export async function login(formdata: FormData): Promise<AuthResponse> {
     };
 }
 
-/**
- * Logs the user out and redirects to the login page.
- */
+
 export async function logout(): Promise<void> {
     const supabase = await createClient();
     await supabase.auth.signOut();
     redirect("/login");
 }
 
-/**
- * Updates the user's public profile metadata (e.g., Full Name).
- * Required by AccountForm.tsx
- */
+
 export async function updateProfile(formdata: FormData): Promise<AuthResponse> {
     const supabase = await createClient();
     const full_name = formdata.get('full_name') as string;

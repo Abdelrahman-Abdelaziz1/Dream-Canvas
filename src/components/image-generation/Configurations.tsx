@@ -1,8 +1,12 @@
 "use client";
-import React, { useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { Info } from "lucide-react";
+import Image from "next/image";
+
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -19,6 +23,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectPortal,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "../ui/textarea";
@@ -28,36 +33,28 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Info } from "lucide-react";
+
 import useGeneratedStore from "@/store/useGeneratedStore";
 import { Tables } from "@database.types";
-import { SelectPortal } from "@/components/ui/select";
 
 export const ImageGenerationFormSchema = z.object({
   model: z.string().min(1, "Model is required!"),
-
   prompt: z.string().min(1, "Prompt is required!"),
-
   guidance: z.number({
     message: "Guidance scale is required!",
   }),
-
   num_outputs: z
     .number()
     .min(1, { message: "Number of outputs should be at least 1." })
     .max(4, { message: "Number of outputs must be less than or equal to 4." }),
-
   aspect_ratio: z.string().min(1, "Aspect ratio is required!"),
-
   output_format: z.string().min(1, "Output format is required!"),
-
   output_quality: z
     .number()
     .min(1, { message: "Output quality should be at least 1." })
     .max(100, {
       message: "Output quality must be less than or equal to 100.",
     }),
-
   num_inference_steps: z
     .number()
     .min(1, {
@@ -74,7 +71,9 @@ interface ConfigurationsProps {
 }
 
 const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
+  const [mounted, setMounted] = useState(false);
   const generateImage = useGeneratedStore((state) => state.generateImage);
+
   const form = useForm<z.infer<typeof ImageGenerationFormSchema>>({
     resolver: zodResolver(ImageGenerationFormSchema),
     defaultValues: {
@@ -91,30 +90,23 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
     },
   });
 
+  // Hydration Guard to prevent "script tag" error during SSR/Hydration
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     const subscription = form.watch((value, { name }) => {
       if (name === "model") {
-        let newSteps;
-
-        if (value.model === "black-forest-labs/flux-schnell") {
-          newSteps = 4;
-        } else {
-          newSteps = 28;
-        }
-
-        if (newSteps !== undefined) {
-          form.setValue("num_inference_steps", newSteps);
-        }
+        const newSteps =
+          value.model === "black-forest-labs/flux-schnell" ? 4 : 28;
+        form.setValue("num_inference_steps", newSteps);
       }
     });
-
     return () => subscription.unsubscribe();
   }, [form]);
 
-  // 2. Define a submit handler.
   async function onSubmit(values: z.infer<typeof ImageGenerationFormSchema>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
     const newValues = {
       ...values,
       prompt: values.model.startsWith(
@@ -125,17 +117,19 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
               .replace(`${process.env.NEXT_PUBLIC_REPLICATE_USER_NAME}/`, "")
               .split(":")[0];
             const selectedModel = userModels.find(
-              (model) => model.model_id === modelId
+              (m) => m.model_id === modelId
             );
 
             return `photo of a ${selectedModel?.trigger_word || "ohwx"} ${
-              selectedModel?.gender
+              selectedModel?.gender || ""
             }, ${values.prompt}`;
           })()
         : values.prompt,
     };
     await generateImage(newValues);
   }
+
+  if (!mounted) return null;
 
   return (
     <TooltipProvider>
@@ -144,7 +138,7 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
           <fieldset className="grid gap-6 p-4 bg-background rounded-lg border">
             <legend className="text-sm -ml-1 px-1 font-medium">Settings</legend>
 
-            {/* Model Field */}
+            {/* Model Selection */}
             <FormField
               control={form.control}
               name="model"
@@ -153,21 +147,23 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
                   <FormLabel className="flex items-center gap-2">
                     Model
                     <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="w-4 h-4" />
+                      <TooltipTrigger asChild>
+                        <Info className="w-4 h-4 cursor-help" />
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>You can select any model from the dropdown menu.</p>
+                        <p>Select the AI model for generation.</p>
                       </TooltipContent>
                     </Tooltip>
                   </FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a model" />
                       </SelectTrigger>
                     </FormControl>
-                    {/* Added bg-white, text-black, and border */}
                     <SelectContent className="z-50 bg-white text-black border border-slate-200 shadow-md">
                       <SelectItem value="black-forest-labs/flux-dev">
                         Flux Dev
@@ -194,7 +190,7 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
             />
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              {/* Aspect Ratio Field */}
+              {/* Aspect Ratio */}
               <FormField
                 control={form.control}
                 name="aspect_ratio"
@@ -202,14 +198,6 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
                   <FormItem>
                     <FormLabel className="flex items-center gap-2">
                       Aspect Ratio
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <Info className="w-4 h-4" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Aspect ratio for the generated image.</p>
-                        </TooltipContent>
-                      </Tooltip>
                     </FormLabel>
                     <Select
                       onValueChange={field.onChange}
@@ -217,22 +205,27 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select an aspect ratio" />
+                          <SelectValue placeholder="Ratio" />
                         </SelectTrigger>
                       </FormControl>
-                      {/* Added bg-white, text-black, and border */}
-                      <SelectContent className="z-50 bg-white text-black border border-slate-200 shadow-md">
-                        <SelectItem value="1:1">1:1</SelectItem>
-                        <SelectItem value="16:9">16:9</SelectItem>
-                        <SelectItem value="9:16">9:16</SelectItem>
-                        <SelectItem value="21:9">21:9</SelectItem>
-                        <SelectItem value="9:21">9:21</SelectItem>
-                        <SelectItem value="4:5">4:5</SelectItem>
-                        <SelectItem value="5:4">5:4</SelectItem>
-                        <SelectItem value="4:3">4:3</SelectItem>
-                        <SelectItem value="3:4">3:4</SelectItem>
-                        <SelectItem value="2:3">2:3</SelectItem>
-                        <SelectItem value="3:2">3:2</SelectItem>
+                      <SelectContent className="bg-white text-black border shadow-md">
+                        {[
+                          "1:1",
+                          "16:9",
+                          "9:16",
+                          "21:9",
+                          "9:21",
+                          "4:5",
+                          "5:4",
+                          "4:3",
+                          "3:4",
+                          "2:3",
+                          "3:2",
+                        ].map((ratio) => (
+                          <SelectItem key={ratio} value={ratio}>
+                            {ratio}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -240,31 +233,20 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
                 )}
               />
 
+              {/* Num Outputs */}
               <FormField
                 control={form.control}
                 name="num_outputs"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      Number of outputs
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <Info className="w-4 h-4" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Total number of output images to generate.</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </FormLabel>
+                    <FormLabel>Number of Outputs</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         min={1}
                         max={4}
                         {...field}
-                        onChange={(event) =>
-                          field.onChange(+event.target.value)
-                        }
+                        onChange={(e) => field.onChange(+e.target.value)}
                       />
                     </FormControl>
                     <FormMessage />
@@ -273,38 +255,25 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
               />
             </div>
 
-            {/* Guidance Field */}
+            {/* Guidance Slider */}
             <FormField
               control={form.control}
               name="guidance"
               render={({ field }) => (
                 <FormItem className="space-y-4">
-                  {" "}
-                  {/* Added consistent spacing */}
                   <FormLabel className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      Guidance
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <Info className="w-4 h-4" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Prompt guidance for generated image.</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
+                    <span className="flex items-center gap-2">
+                      Guidance <Info className="w-4 h-4" />
+                    </span>
                     <span className="text-sm font-medium">{field.value}</span>
                   </FormLabel>
                   <FormControl>
                     <Slider
-                      value={[field.value ?? 0]}
+                      value={[field.value]}
                       min={0}
                       max={10}
                       step={0.5}
-                      onValueChange={(value) =>
-                        field.onChange(Array.isArray(value) ? value[0] : value)
-                      }
-                      // Removed py-4 to match others
+                      onValueChange={(v) => field.onChange(v[0])}
                     />
                   </FormControl>
                   <FormMessage />
@@ -312,45 +281,23 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
               )}
             />
 
-            {/* Number of Inference Steps Field */}
+            {/* Inference Steps Slider */}
             <FormField
               control={form.control}
               name="num_inference_steps"
               render={({ field }) => (
                 <FormItem className="space-y-4">
-                  {" "}
-                  {/* Added consistent spacing */}
                   <FormLabel className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      Number of Inference Steps
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <Info className="w-4 h-4" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>
-                            Number of denoising steps. Recommended range is
-                            28-50 for dev model and 1-4 for schnell model.
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
+                    <span>Inference Steps</span>
                     <span className="text-sm font-medium">{field.value}</span>
                   </FormLabel>
                   <FormControl>
                     <Slider
-                      value={[field.value ?? 1]}
+                      value={[field.value]}
                       min={1}
-                      max={
-                        form.getValues("model") ===
-                        "black-forest-labs/flux-schnell"
-                          ? 4
-                          : 50
-                      }
+                      max={form.getValues("model").includes("schnell") ? 4 : 50}
                       step={1}
-                      onValueChange={(value) =>
-                        field.onChange(Array.isArray(value) ? value[0] : value)
-                      }
+                      onValueChange={(v) => field.onChange(v[0])}
                     />
                   </FormControl>
                   <FormMessage />
@@ -358,40 +305,23 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
               )}
             />
 
-            {/* Output Quality Field */}
+            {/* Output Quality Slider */}
             <FormField
               control={form.control}
               name="output_quality"
               render={({ field }) => (
                 <FormItem className="space-y-4">
-                  {" "}
-                  {/* Added consistent spacing */}
                   <FormLabel className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      Output Quality
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <Info className="w-4 h-4" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>
-                            Quality when saving the output image, from 0 to 100.
-                            100 is best quality, 0 is lowest quality.
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
+                    <span>Output Quality</span>
                     <span className="text-sm font-medium">{field.value}</span>
                   </FormLabel>
                   <FormControl>
                     <Slider
-                      value={[field.value ?? 0]}
+                      value={[field.value]}
                       min={50}
                       max={100}
                       step={1}
-                      onValueChange={(value) =>
-                        field.onChange(Array.isArray(value) ? value[0] : value)
-                      }
+                      onValueChange={(v) => field.onChange(v[0])}
                     />
                   </FormControl>
                   <FormMessage />
@@ -399,54 +329,24 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
               )}
             />
 
+            {/* Output Format Select */}
             <FormField
               control={form.control}
               name="output_format"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex itemce-center gap-2">
-                    Output Format
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="w-4 h-4" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Format of the output images.</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </FormLabel>
+                  <FormLabel>Output Format</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select an output format" />
+                        <SelectValue />
                       </SelectTrigger>
                     </FormControl>
-
-                    {/* Wrap SelectContent in SelectPortal */}
                     <SelectPortal>
-                      <SelectContent
-                        side="bottom"
-                        align="start"
-                        className="z-50 bg-white text-black border border-slate-200 shadow-md"
-                      >
-                        <SelectItem
-                          value="webp"
-                          className="focus:bg-slate-100 focus:text-black"
-                        >
-                          WebP
-                        </SelectItem>
-                        <SelectItem
-                          value="png"
-                          className="focus:bg-slate-100 focus:text-black"
-                        >
-                          PNG
-                        </SelectItem>
-                        <SelectItem
-                          value="jpg"
-                          className="focus:bg-slate-100 focus:text-black"
-                        >
-                          JPG
-                        </SelectItem>
+                      <SelectContent className="z-50 bg-white text-black border shadow-md">
+                        <SelectItem value="webp">WebP</SelectItem>
+                        <SelectItem value="png">PNG</SelectItem>
+                        <SelectItem value="jpg">JPG</SelectItem>
                       </SelectContent>
                     </SelectPortal>
                   </Select>
@@ -455,34 +355,31 @@ const Configurations = ({ userModels, model_id }: ConfigurationsProps) => {
               )}
             />
 
+            {/* Prompt Textarea */}
             <FormField
               control={form.control}
               name="prompt"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex itemce-center gap-2">
-                    Prompt
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="w-4 h-4" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Prompt for generated images.</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </FormLabel>
+                  <FormLabel>Prompt</FormLabel>
                   <FormControl>
-                    <Textarea {...field} rows={6} />
+                    <Textarea
+                      {...field}
+                      rows={6}
+                      placeholder="Describe the image you want to generate..."
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
             <Button
               type="submit"
-              className="font-medium bg-black text-white hover:bg-black/90"
+              className="w-full font-medium bg-black text-white hover:bg-black/90"
+              disabled={form.formState.isSubmitting}
             >
-              Generate
+              {form.formState.isSubmitting ? "Generating..." : "Generate"}
             </Button>
           </fieldset>
         </form>
