@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Brain } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 import { NavMain } from "@/components/nav-main";
 
@@ -35,10 +35,10 @@ export async function AppSidebar({
           className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
         >
           <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-            <Brain className="size-4" />
+            <Sparkles className="size-4" />
           </div>
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-semibold">Dream Cancas</span>
+            <span className="truncate font-semibold">Dream Canvas</span>
             <span className="truncate text-xs">Pro</span>
           </div>
         </SidebarMenuButton>

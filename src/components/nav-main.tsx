@@ -59,24 +59,29 @@ const navItems = [
 
 export function NavMain() {
   const pathname = usePathname();
+
   return (
-    <SidebarGroup>
+    /* FIX: Added 'bg-white' to ensure it's not transparent.
+       Added 'h-full' and 'z-50' to make sure it covers the area 
+       and stays above the dashboard content.
+    */
+    <SidebarGroup className="bg-white h-full z-50">
       <SidebarMenu>
         {navItems.map((item) => (
           <Link
             key={item.title}
             href={item.url}
             className={cn(
-              "rounded-none transition-opacity duration-200",
+              "rounded-md transition-all duration-200 block",
               pathname === item.url
-                ? "opacity-100 text-black" // active
-                : "opacity-70 text-muted-foreground hover:opacity-100" // inactive
+                ? "bg-slate-100 text-black font-semibold" // active state background
+                : "text-muted-foreground hover:bg-slate-50 hover:text-black" // hover state
             )}
           >
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip={item.title}>
-                {item.icon && <item.icon />}
-                <span>{item.title}</span>
+              <SidebarMenuButton tooltip={item.title} className="w-full">
+                {item.icon && <item.icon className="w-5 h-5" />}
+                <span className="text-sm">{item.title}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </Link>
